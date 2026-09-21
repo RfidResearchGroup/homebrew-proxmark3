@@ -34,6 +34,9 @@ Firmware is built for the Proxmark3 RDV4 device by default. Use the following op
 - `--with-small`: enable build-time size limit for devices with 256kB flash, see [256kb versions](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/Use_of_Proxmark/4_Advanced-compilation-parameters.md#256kb-versions).
 - `--with-pm5`: build for the Proxmark5, with BWM support (`PLATFORM=PM5 PLATFORM_EXTRAS=BWM`), see [Getting started with PM5](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/PM5_Start_Here/Getting_Started_With_PM5.md). Use it with `--HEAD`: the pinned stable release predates the PM5 FPGA and BWM firmware. It cannot be combined with `--with-generic`, `--with-small`, `--with-blueshark` or `--with-smartcard`.
 
+The size option checks capacity; it does not guarantee that current firmware fits.
+Additional feature trimming may be required for 256kB devices.
+
 #### Platform extras
 
 RRG/Iceman Proxmark3 supports multiple [PLATFORM_EXTRAS](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/Use_of_Proxmark/4_Advanced-compilation-parameters.md#platform_extras) parameters. Multiple options can be used at the same time, but make sure, you select the correct ones for your device.
