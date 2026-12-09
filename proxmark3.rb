@@ -26,6 +26,7 @@ class Proxmark3 < Formula
   option "with-smartcard", "Enable Smartcard support"
   option "with-flash", "Enable Flash support"
   option 'with-generic', 'Build for generic devices instead of RDV4'
+  option 'with-pm5', 'Build for the Proxmark5 (with BWM support) instead of RDV4'
   option 'with-small', 'Build for 256kB devices'
 
   FUNCTIONS = %w[em4x50 felica hfplot hfsniff hitag iclass iso14443a iso14443b iso15693 legicrf lf nfcbarcode zx8211]
@@ -49,13 +50,28 @@ class Proxmark3 < Formula
   def install
     ENV.deparallelize
 
+    if build.with?('pm5')
+      %w[generic small blueshark smartcard].each do |opt|
+        odie "--with-pm5 cannot be combined with --with-#{opt}" if build.with? opt
+      end
+    end
+
+    platform = if build.with?('pm5')
+      'PM5'
+    elsif build.with?('generic')
+      'PM3GENERIC'
+    else
+      'PM3RDV4'
+    end
+
     args = %W[
       BREW_PREFIX=#{HOMEBREW_PREFIX}
-      PLATFORM=#{build.with?('generic') ? 'PM3GENERIC' : 'PM3RDV4'}
+      PLATFORM=#{platform}
     ]
 
     # Build PLATFORM_EXTRAS based on selected options
     platform_extras = []
+    platform_extras << 'BWM' if build.with? 'pm5'
     platform_extras << 'BTADDON' if build.with? 'blueshark'
     platform_extras << 'SMARTCARD' if build.with? 'smartcard'
     platform_extras << 'FLASH' if build.with? 'flash'

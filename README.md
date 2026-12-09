@@ -20,6 +20,7 @@ The old HID-flasher doesn't compile on this version. You'll need to manually fix
   - `brew install --with-blueshark proxmark3` for blueshark support, stable release
   - `brew install --HEAD --with-blueshark proxmark3` for blueshark support, latest non-stable from GitHub (use this if previous command fails)
   - `brew install --with-generic --with-flash proxmark3` build for generic (non-RDV4) devices with external flash chip, stable release
+  - `brew install --HEAD --with-pm5 proxmark3` build for the Proxmark5, with BWM (Battery Wireless Mod) support, latest from GitHub
 
 ### Build options
 
@@ -31,6 +32,7 @@ Firmware is built for the Proxmark3 RDV4 device by default. Use the following op
 
 - `--with-generic`: build for generic (non-RDV4) devices, see [platform](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/Use_of_Proxmark/4_Advanced-compilation-parameters.md#platform).
 - `--with-small`: enable build-time size limit for devices with 256kB flash, see [256kb versions](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/Use_of_Proxmark/4_Advanced-compilation-parameters.md#256kb-versions).
+- `--with-pm5`: build for the Proxmark5, with BWM support (`PLATFORM=PM5 PLATFORM_EXTRAS=BWM`), see [Getting started with PM5](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/PM5_Start_Here/Getting_Started_With_PM5.md). Use it with `--HEAD`: the pinned stable release predates the PM5 FPGA and BWM firmware. It cannot be combined with `--with-generic`, `--with-small`, `--with-blueshark` or `--with-smartcard`.
 
 #### Platform extras
 
