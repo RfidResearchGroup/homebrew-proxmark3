@@ -15,16 +15,18 @@ The old HID-flasher doesn't compile on this version. You'll need to manually fix
 - Tap this repo: `brew tap rfidresearchgroup/proxmark3`
 
 - Install Proxmark3:
-  - `brew install proxmark3` for stable release 
-  - `brew install --HEAD proxmark3` for latest non-stable from GitHub (use this if previous command fails)
-  - `brew install --with-blueshark proxmark3` for blueshark support, stable release
-  - `brew install --HEAD --with-blueshark proxmark3` for blueshark support, latest non-stable from GitHub (use this if previous command fails)
-  - `brew install --with-generic --with-flash proxmark3` build for generic (non-RDV4) devices with external flash chip, stable release
-  - `brew install --HEAD --with-pm5 proxmark3` build for the Proxmark5, with BWM (Battery Wireless Mod) support, latest from GitHub
+  - `brew install rfidresearchgroup/proxmark3/proxmark3` for stable release
+  - `brew install --HEAD rfidresearchgroup/proxmark3/proxmark3` for latest non-stable from GitHub (use this if previous command fails)
+  - `brew install --with-blueshark rfidresearchgroup/proxmark3/proxmark3` for blueshark support, stable release
+  - `brew install --HEAD --with-blueshark rfidresearchgroup/proxmark3/proxmark3` for blueshark support, latest non-stable from GitHub (use this if previous command fails)
+  - `brew install --with-generic --with-flash rfidresearchgroup/proxmark3/proxmark3` build for generic (non-RDV4) devices with external flash chip, stable release
+  - `brew install --HEAD --with-pm5 rfidresearchgroup/proxmark3/proxmark3` build for the Proxmark5, with BWM (Battery Wireless Mod) support, latest from GitHub
+
+The full formula name selects this tap when another tap also provides `proxmark3`.
 
 ### Build options
 
-Use `brew info proxmark3` to see all available options.
+Use `brew info rfidresearchgroup/proxmark3/proxmark3` to see all available options.
 
 #### Platform selection
 
@@ -61,14 +63,14 @@ or `--without-standalone` to disable standalone mode altogether.
     `To reinstall HEAD, run brew reinstall proxmark3`
 - do this
    ```
-   brew remove proxmark3
-   brew reinstall proxmark3
+   brew remove rfidresearchgroup/proxmark3/proxmark3
+   brew reinstall rfidresearchgroup/proxmark3/proxmark3
    ```
 
 ### Force HomeBrew to pull the latest source from github
 
 ```sh
-brew upgrade --fetch-HEAD proxmark3
+brew upgrade --fetch-HEAD rfidresearchgroup/proxmark3/proxmark3
 ```
 	 
 ### Usage
