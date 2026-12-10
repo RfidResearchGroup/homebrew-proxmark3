@@ -3,6 +3,7 @@ class Proxmark3 < Formula
   homepage "http://www.proxmark.org/"
   url "https://github.com/RfidResearchGroup/proxmark3/archive/refs/tags/v4.23346.tar.gz"
   sha256 "5d727313d912d8d758365d3528fbf8af7463e5deec23a9bef79f1fab4fd0c66d"
+  revision 1
   head do
     if ENV.has_key?('HOMEBREW_TRAVIS_COMMIT')
       url "https://github.com/RfidResearchGroup/proxmark3.git", :branch => "#{ENV['HOMEBREW_TRAVIS_BRANCH']}", :revision => "#{ENV['HOMEBREW_TRAVIS_COMMIT']}"
@@ -11,16 +12,18 @@ class Proxmark3 < Formula
     end
   end
 
-  depends_on "readline"
-  depends_on "coreutils"
   depends_on "lua" => :build
   depends_on "pkg-config" => :build
-  depends_on "openssl@3" => :build
-  depends_on "qt@5" => :recommended
-  depends_on "python@3.14" => :build
+  depends_on "rfidresearchgroup/proxmark3/arm-none-eabi-gcc" => :build
+  depends_on "coreutils"
+  depends_on "jansson"
+  depends_on "lz4"
+  depends_on "openssl@3"
+  depends_on "python@3.14"
+  depends_on "readline"
   depends_on "gd" => :recommended
   depends_on "openssl" => :recommended
-  depends_on "rfidresearchgroup/proxmark3/arm-none-eabi-gcc" => :build
+  depends_on "qt@5" => :recommended
 
   option "with-blueshark", "Enable Blueshark (BT Addon) support"
   option "with-smartcard", "Enable Smartcard support"
@@ -67,6 +70,8 @@ class Proxmark3 < Formula
     args = %W[
       BREW_PREFIX=#{HOMEBREW_PREFIX}
       PLATFORM=#{platform}
+      PYTHON3_PKGCONFIG=python-3.14
+      SKIPQT6=1
     ]
 
     # Build PLATFORM_EXTRAS based on selected options
@@ -123,6 +128,12 @@ class Proxmark3 < Formula
   end
 
   test do
-    system "proxmark3", "-h"
+    ENV["QT_QPA_PLATFORM"] = "offscreen"
+    system bin/"proxmark3", "-h"
+    output = shell_output("#{bin}/proxmark3 --incognito -c 'hw version; script run parity.py 10 1234'")
+    assert_match(/Python script support\.+\s+present/, output)
+    assert_match "Even parity", output
+    qt_support = build.with?("qt@5") ? "present" : "absent"
+    assert_match(/QT GUI support\.+\s+#{qt_support}/, output)
   end
 end
