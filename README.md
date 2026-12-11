@@ -1,95 +1,153 @@
-Homebrew tap for RRG/Iceman Proxmark3 repo
-=========================================
+# Homebrew tap for RRG/Iceman Proxmark
 
-[Homebrew](http://brew.sh) - is a open-source package manager for Apple macOS.
+[Homebrew](https://brew.sh) packages for the
+[RRG/Iceman Proxmark3](https://github.com/RfidResearchGroup/proxmark3) project on
+macOS. Choose one client and install firmware for each device separately.
 
-This repository contains homebrew formulas for RRG/Iceman Proxmark3 project with it dependencies.
+## Packages
 
-[note]
-The old HID-flasher doesn't compile on this version. You'll need to manually fix/compile it on MacOS but this old flasher software is used if you have firmware from 2012 installed on your device.  
+| Formula | Contents |
+| --- | --- |
+| `proxmark-client` | Command-line client, CDC flasher, scripts, dictionaries and host tools |
+| `proxmark-client-gui` | The same client with Qt waveform analysis and image windows |
+| `proxmark-firmware-generic` | `PM3GENERIC`, for generic 512 KB devices |
+| `proxmark-firmware-rdv4` | `PM3RDV4` |
+| `proxmark-firmware-pm5` | `PM5` with Battery Wireless Mod (BWM) support |
+| `proxmark-firmware-ultimate` | `PM3ULTIMATE` |
+| `proxmark-firmware-custom` | Firmware with selectable platform, extras, feature trimming and standalone mode |
 
-### Install
+Both clients provide the `proxmark3` and `pm3` commands. Only one client can be
+linked at a time. Different firmware packages can coexist. You can install a
+client without firmware or the Arm compiler.
 
-- Install homebrew if you haven't yet already done so: http://brew.sh/
+## Install
 
-- Tap this repo: `brew tap rfidresearchgroup/proxmark3`
-
-- Install Proxmark3:
-  - `brew install rfidresearchgroup/proxmark3/proxmark3` for stable release
-  - `brew install --HEAD rfidresearchgroup/proxmark3/proxmark3` for latest non-stable from GitHub (use this if previous command fails)
-  - `brew install --with-blueshark rfidresearchgroup/proxmark3/proxmark3` for blueshark support, stable release
-  - `brew install --HEAD --with-blueshark rfidresearchgroup/proxmark3/proxmark3` for blueshark support, latest non-stable from GitHub (use this if previous command fails)
-  - `brew install --with-generic --with-flash rfidresearchgroup/proxmark3/proxmark3` build for generic (non-RDV4) devices with external flash chip, stable release
-  - `brew install --HEAD --with-pm5 rfidresearchgroup/proxmark3/proxmark3` build for the Proxmark5, with BWM (Battery Wireless Mod) support, latest from GitHub
-
-The full formula name selects this tap when another tap also provides `proxmark3`.
-
-### Arm toolchain
-
-The Arm SDK remains at version `13.3-2024.7`. On Intel Macs, its compiler needs
-`zstd` and its debugger needs `xz`; the compiler formula declares both as
-runtime dependencies. The arm64 SDK does not need these external libraries.
-
-### Build options
-
-Use `brew info rfidresearchgroup/proxmark3/proxmark3` to see all available options.
-
-#### Platform selection
-
-Firmware is built for the Proxmark3 RDV4 device by default. Use the following options to select other platforms:
-
-- `--with-generic`: build for generic (non-RDV4) devices, see [platform](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/Use_of_Proxmark/4_Advanced-compilation-parameters.md#platform).
-- `--with-small`: enable build-time size limit for devices with 256kB flash, see [256kb versions](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/Use_of_Proxmark/4_Advanced-compilation-parameters.md#256kb-versions).
-- `--with-pm5`: build for the Proxmark5, with BWM support (`PLATFORM=PM5 PLATFORM_EXTRAS=BWM`), see [Getting started with PM5](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/PM5_Start_Here/Getting_Started_With_PM5.md). Use it with `--HEAD`: the pinned stable release predates the PM5 FPGA and BWM firmware. It cannot be combined with `--with-generic`, `--with-small`, `--with-blueshark` or `--with-smartcard`.
-
-The size option checks capacity; it does not guarantee that current firmware fits.
-Additional feature trimming may be required for 256kB devices.
-
-#### Platform extras
-
-RRG/Iceman Proxmark3 supports multiple [PLATFORM_EXTRAS](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/Use_of_Proxmark/4_Advanced-compilation-parameters.md#platform_extras) parameters. Multiple options can be used at the same time, but make sure, you select the correct ones for your device.
-
-- `--with-blueshark`: for blueshark support
-- `--with-flash`: for generic proxmark 3 devices with external flash chip
-- `--with-smartcard`: for generic proxmark 3 devices with smartcard support
-
-#### Removing features
-
-It's possible to remove features to reduce firmware size for 256kB devices using options such as `--without-lf`, `--without-hitag`, etc.
-
-`--without-foo` corresponds to the `SKIP_FOO` compile options listed [here](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/Use_of_Proxmark/4_Advanced-compilation-parameters.md#256kb-versions).
-
-#### Standalone mode
-
-Firmware is built with the `LF_SAMYRUN` standalone mode by default. Use the `--with-lf-foo` or `--with-hf-foo` options to select a different standalone mode,
-or `--without-standalone` to disable standalone mode altogether.
-
-`--with-lf-foo` corresponds to the `STANDALONE=LF_FOO` compile options listed [here](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/Use_of_Proxmark/4_Advanced-compilation-parameters.md#standalone).
-
-### Errors while running
-
-- If you see this message 
-    `To reinstall HEAD, run brew reinstall proxmark3`
-- do this
-   ```
-   brew remove rfidresearchgroup/proxmark3/proxmark3
-   brew reinstall rfidresearchgroup/proxmark3/proxmark3
-   ```
-
-### Force HomeBrew to pull the latest source from github
+If you have the old combined `proxmark3` package, [unlink it first](#migrating-an-existing-combined-package).
+For a fresh install, choose a client and the firmware for your device.
+This example installs the CLI client and RDV4 firmware. The full formula
+names select this tap even if another tap provides the same names.
 
 ```sh
-brew upgrade --fetch-HEAD rfidresearchgroup/proxmark3/proxmark3
+brew tap rfidresearchgroup/proxmark3
+brew install rfidresearchgroup/proxmark3/proxmark-client \
+  rfidresearchgroup/proxmark3/proxmark-firmware-rdv4
 ```
-	 
-### Usage
 
-Proxmark3 client will be installed in 
-`/usr/local/bin/proxmark3`  
+For Qt windows, replace `proxmark-client` with `proxmark-client-gui`.
+To switch clients, unlink the installed client first. If the other client
+is already installed, use `brew link` instead of `brew install`.
 
-Firmware will be located in 
-`/usr/local/share/firmware/`  
+```sh
+brew unlink rfidresearchgroup/proxmark3/proxmark-client
+brew install rfidresearchgroup/proxmark3/proxmark-client-gui
+```
 
-The paths mentioned above are symlinks created by Homebrew (`brew install` implies `brew link`) to your Cellar.
+Keep the client and firmware on the same release or matching `--HEAD` revisions.
+For Proxmark5, use [matching `--HEAD` builds](#proxmark5-install-commands).
+The pinned `v4.23346` release lacks the PM5 FPGA and BWM module images.
 
-See [instructions on the RRG repo](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/Installation_Instructions/macOS-Homebrew-Installation-Instructions.md#flash-the-bootrom--fullimage)
+### Migrating an existing combined package
+
+The old `proxmark3` formula is disabled. `brew upgrade` skips it.
+Before installing either new client, unlink the old package to keep its
+files in the Cellar. Skip this step if you already switched to a new client.
+
+```sh
+brew update
+brew unlink --formula proxmark3
+```
+
+Choose `proxmark-client-gui` to keep the Qt windows from the old default
+installation. Install the firmware that matches your previous configuration.
+Homebrew does not transfer the old options automatically.
+
+| Previous firmware configuration | New firmware package |
+| --- | --- |
+| RDV4 with default firmware options | [`proxmark-firmware-rdv4`](#install) |
+| Generic with no other firmware overrides | `proxmark-firmware-generic` |
+| `--HEAD --with-pm5` | [`proxmark-firmware-pm5` with a matching `--HEAD` client](#proxmark5-install-commands) |
+| Extras, feature trimming, standalone or size overrides | [`proxmark-firmware-custom`](#custom-firmware) with your firmware options |
+
+For custom PM5 builds, replace `--with-pm5` with `--with-5`. Both PM5 builds
+enable BWM by default. Use the new package names for future upgrades.
+
+### Proxmark5 install commands
+
+Choose **one** of the following commands for a new PM5 installation or
+after unlinking the old combined package.
+
+**CLI**
+
+```sh
+brew install --HEAD rfidresearchgroup/proxmark3/proxmark-client \
+  rfidresearchgroup/proxmark3/proxmark-firmware-pm5
+```
+
+**GUI**
+
+```sh
+brew install --HEAD rfidresearchgroup/proxmark3/proxmark-client-gui \
+  rfidresearchgroup/proxmark3/proxmark-firmware-pm5
+```
+
+## Firmware and flashing
+
+Each firmware package provides `pm3-flash-<name>-all`,
+`pm3-flash-<name>-bootrom` and `pm3-flash-<name>-fullimage`, where `<name>` is
+`generic`, `rdv4`, `pm5`, `ultimate` or `custom`. For example, to flash both
+images from the RDV4 package, run
+
+```sh
+pm3-flash-rdv4-all
+```
+
+The launchers use the linked client's `pm3-flash-*` commands and the images
+under `share/proxmark3/firmware/<name>` in the firmware package. They do not
+check which device is connected. Choose firmware that matches your hardware.
+
+## Custom firmware
+
+Use `brew info` to see all options. This example builds Generic firmware with
+external flash support.
+
+```sh
+brew info rfidresearchgroup/proxmark3/proxmark-firmware-custom
+brew install --build-from-source rfidresearchgroup/proxmark3/proxmark-firmware-custom \
+  --with-generic --with-flash
+```
+
+RDV4 is the default. Choose at most one of `--with-generic`, `--with-5` and
+`--with-ultimate`.
+
+- `--with-blueshark` and `--with-smartcard` are incompatible with PM5.
+- `--with-5` enables BWM by default. Use `--without-bwm` for a PM5 without
+  the addon. Disabling the low-battery beep also disables automatic shutdown.
+- `--with-small` requires `--with-generic` and checks the 256 KB size limit.
+  You may need to disable features with options such as `--without-lf` or
+  `--without-hf` to fit.
+- Select one standalone mode with an option such as `--with-hf-mfcsim`, or
+  disable standalone mode with `--without-standalone`.
+
+See upstream [Advanced compilation parameters](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/Use_of_Proxmark/4_Advanced-compilation-parameters.md).
+
+## Arm toolchain
+
+Firmware builds use `rfidresearchgroup/proxmark3/arm-none-eabi-gcc`.
+On Intel Macs the compiler formula pulls in `zstd` for the compiler and
+`xz` for the debugger. Intel builds are untested and may require building
+dependencies from source.
+
+If you already have `arm-none-eabi-gcc` from another tap, Homebrew may
+refuse to install this tap's compiler. To switch toolchains, run
+
+```sh
+brew uninstall arm-none-eabi-gcc
+brew install rfidresearchgroup/proxmark3/arm-none-eabi-gcc
+```
+
+## For maintainers
+
+CI checks the tap on macOS 15 and 26 (Apple Silicon). Pull requests also
+build and test changed formulae. When a firmware build needs the Arm
+compiler and no bottle is available for the runner, CI builds the compiler
+first.
