@@ -144,3 +144,10 @@ refuse to install this tap's compiler. To switch toolchains, run
 brew uninstall arm-none-eabi-gcc
 brew install rfidresearchgroup/proxmark3/arm-none-eabi-gcc
 ```
+
+## For maintainers
+
+CI checks the tap on macOS 15 and 26 (Apple Silicon). Pull requests also
+build and test changed formulae. When a firmware build needs the Arm
+compiler and no bottle is available for the runner, CI builds the compiler
+first.
