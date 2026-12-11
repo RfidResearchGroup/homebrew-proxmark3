@@ -46,6 +46,9 @@ jobs:
 
       - run: brew test-bot --only-tap-syntax
 
+      - name: Test release scripts
+        run: python3 -B -m unittest discover -s .github/scripts -p 'test_*.py'
+
       - name: Detect changed formulae
         id: formulae
         if: github.event_name == 'pull_request'

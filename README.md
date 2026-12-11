@@ -151,3 +151,24 @@ CI checks the tap on macOS 15 and 26 (Apple Silicon). Pull requests also
 build and test changed formulae. When a firmware build needs the Arm
 compiler and no bottle is available for the runner, CI builds the compiler
 first.
+
+### Releases
+
+`autobump.yml` opens one PR for the seven packages listed in
+`synced_versions_formulae.json`. The Arm compiler is updated separately.
+For bot-created PRs, you may need to approve the build workflow in GitHub.
+
+To publish bottles, run `publish.yml` on the default branch while the version
+or revision PR is open. Enter its number and optionally the reviewed head SHA.
+The latest build for that commit must pass on both macOS runners in the same
+attempt. If you reran only the failed jobs, choose **Re-run all jobs** first.
+
+The workflow checks the bottles, uploads them to a draft release and records
+their provenance. Each attempt uses a unique release tag. The workflow publishes
+the assets, then pushes the formula updates and version tag together. The first
+publication uses the upstream tag (for example, `v4.23346`). Later revisions use
+`v4.23346-tap.1`, `v4.23346-tap.2` and so on.
+
+The **promote** job marks the release **Latest** after verifying the branch
+and tags. If only this job fails, choose **Re-run failed jobs** to retry it
+with the original release.
