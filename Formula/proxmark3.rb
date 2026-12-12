@@ -3,7 +3,7 @@ class Proxmark3 < Formula
   homepage "http://www.proxmark.org/"
   url "https://github.com/RfidResearchGroup/proxmark3/archive/refs/tags/v4.23346.tar.gz"
   sha256 "5d727313d912d8d758365d3528fbf8af7463e5deec23a9bef79f1fab4fd0c66d"
-  revision 1
+  revision 2
   head do
     if ENV.key?("HOMEBREW_TRAVIS_COMMIT")
       url "https://github.com/RfidResearchGroup/proxmark3.git", branch: ENV["HOMEBREW_TRAVIS_BRANCH"].to_s, revision: ENV["HOMEBREW_TRAVIS_COMMIT"].to_s
@@ -19,6 +19,7 @@ class Proxmark3 < Formula
   option "with-pm5", "Build for the Proxmark5 (with BWM support) instead of RDV4"
   option "with-small", "Build for 256kB devices"
   option "without-standalone", "Build without standalone mode"
+  deprecated_option "without-qt@5" => "without-qt"
 
   depends_on "lua" => :build
   depends_on "pkg-config" => :build
@@ -31,7 +32,7 @@ class Proxmark3 < Formula
   depends_on "readline"
   depends_on "gd" => :recommended
   depends_on "openssl" => :recommended
-  depends_on "qt@5" => :recommended
+  depends_on "qt" => :recommended
 
   # Maps each --without-<name> option to the exact-case SKIP_* flag that
   # common_arm/Makefile.hal expects upstream (e.g. SKIP_EM4x50, not
@@ -98,7 +99,6 @@ class Proxmark3 < Formula
       BREW_PREFIX=#{HOMEBREW_PREFIX}
       PLATFORM=#{platform}
       PYTHON3_PKGCONFIG=python-3.14
-      SKIPQT6=1
     ]
 
     # Build PLATFORM_EXTRAS based on selected options
@@ -127,7 +127,11 @@ class Proxmark3 < Formula
       ]
     end
 
-    args << "SKIPQT=1" if build.without? "qt@5"
+    if build.with? "qt"
+      args += %w[FORCEQT=1 FORCEQT6=1]
+    else
+      args << "SKIPQT=1"
+    end
 
     SKIPS.each do |name, flag|
       args << "#{flag}=1" if build.without? name
@@ -168,7 +172,7 @@ class Proxmark3 < Formula
     output = shell_output("#{bin}/proxmark3 --incognito -c 'hw version; script run parity.py 10 1234'")
     assert_match(/Python script support\.+\s+present/, output)
     assert_match "Even parity", output
-    qt_support = build.with?("qt@5") ? "present" : "absent"
+    qt_support = build.with?("qt") ? "present" : "absent"
     assert_match(/QT GUI support\.+\s+#{qt_support}/, output)
   end
 end
